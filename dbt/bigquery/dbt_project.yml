@@ -1,0 +1,25 @@
+name: omni_ledger_bigquery
+version: "0.1.0"
+config-version: 2
+
+profile: omni_ledger_bigquery
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  omni_ledger_bigquery:
+    staging:
+      +schema: omni_dbt_stg
+      +materialized: table
+    raw:
+      +schema: omni_dbt_raw
+      +materialized: view

@@ -1,0 +1,183 @@
+version: 2
+
+models:
+  - name: stg_hdfc_cc_statements
+    description: >
+      One row per successfully extracted HDFC credit card statement. Flattens
+      output.card_details (account_details, credit_limits, rewards_summary,
+      balances_and_dues). The same PDF can appear under several execution_ids
+      when it was re-processed; id + execution_id identifies one extraction.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [id, execution_id]
+    columns:
+      - name: id
+        data_type: string
+        description: Unstract record ID from the raw table.
+        data_tests: [not_null]
+      - name: execution_id
+        data_type: string
+        description: Unstract workflow execution ID from the raw table.
+        data_tests: [not_null]
+      - name: file_path
+        data_type: string
+        description: Path of the source statement PDF.
+      - name: created_at
+        data_type: timestamp
+        description: When Unstract wrote the record.
+      - name: card_number
+        data_type: string
+        description: Masked card number as printed on the statement.
+      - name: alternate_account_number
+        data_type: string
+        description: Alternate account number as printed on the statement.
+      - name: billing_period
+        data_type: string
+        description: Billing period as extracted, e.g. '2026-08-22 to 2026-09-21'.
+      - name: billing_period_start
+        data_type: date
+        description: First day of the billing period.
+      - name: billing_period_end
+        data_type: date
+        description: Last day of the billing period.
+      - name: statement_date
+        data_type: date
+        description: Statement generation date.
+      - name: payment_due_date
+        data_type: date
+        description: Payment due date. NULL when the extracted value is not a valid date.
+      - name: total_credit_limit
+        data_type: float64
+      - name: available_credit_limit
+        data_type: float64
+      - name: available_cash_limit
+        data_type: float64
+      - name: rewards_opening_balance
+        data_type: int64
+      - name: rewards_earned_points
+        data_type: int64
+      - name: rewards_disbursed_points
+        data_type: int64
+      - name: rewards_adjusted_or_lapsed_points
+        data_type: int64
+      - name: rewards_total_points
+        data_type: int64
+      - name: rewards_expiring_in_30_days
+        data_type: int64
+      - name: rewards_expiring_in_60_days
+        data_type: int64
+      - name: previous_statement_dues
+        data_type: float64
+      - name: payments_credits_received
+        data_type: float64
+      - name: purchases_debits_current_cycle
+        data_type: float64
+      - name: finance_charges
+        data_type: float64
+      - name: total_amount_due
+        data_type: float64
+      - name: minimum_amount_due
+        data_type: float64
+
+  - name: stg_hdfc_cc_transactions
+    description: >
+      One row per transaction from output.transactions.transactions. Join to
+      stg_hdfc_cc_statements on id + execution_id.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [id, execution_id, transaction_index]
+    columns:
+      - name: id
+        data_type: string
+        description: Unstract record ID of the statement this transaction belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_hdfc_cc_statements')
+                field: id
+      - name: execution_id
+        data_type: string
+        description: Unstract execution ID of the statement this transaction belongs to.
+        data_tests: [not_null]
+      - name: transaction_index
+        data_type: int64
+        description: Zero-based position of the transaction in the statement's extracted list.
+        data_tests: [not_null]
+      - name: transaction_at
+        data_type: datetime
+        description: Transaction date and time (00:00 when the statement shows no time).
+      - name: transaction_date
+        data_type: date
+        description: Transaction date.
+      - name: transaction_type
+        data_type: string
+        description: debit or credit.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [debit, credit]
+      - name: amount
+        data_type: float64
+        description: Transaction amount as printed (always positive).
+      - name: signed_amount
+        data_type: float64
+        description: Amount with credits negative, so summing gives net spend.
+      - name: reward_points
+        data_type: int64
+        description: Reward points earned on the transaction, NULL when none shown.
+      - name: description
+        data_type: string
+        description: Transaction description / merchant text.
+      - name: is_emi
+        data_type: boolean
+        description: True when the statement marks the transaction as EMI.
+      - name: date_time_raw
+        data_type: string
+        description: date_time exactly as extracted, kept for debugging parse issues.
+
+  - name: stg_hdfc_cc_merchant_emi
+    description: >
+      One row per merchant EMI loan from output.merchant_emi.merchant_emi_loans.
+      Join to stg_hdfc_cc_statements on id + execution_id.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [id, execution_id, loan_index]
+    columns:
+      - name: id
+        data_type: string
+        description: Unstract record ID of the statement this loan belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_hdfc_cc_statements')
+                field: id
+      - name: execution_id
+        data_type: string
+        description: Unstract execution ID of the statement this loan belongs to.
+        data_tests: [not_null]
+      - name: loan_index
+        data_type: int64
+        description: Zero-based position of the loan in the statement's extracted list.
+        data_tests: [not_null]
+      - name: loan_number
+        data_type: string
+      - name: booked_date
+        data_type: date
+      - name: loan_amount
+        data_type: float64
+      - name: interest_rate_pa
+        data_type: float64
+        description: Annual interest rate in percent.
+      - name: loan_tenure_months
+        data_type: int64
+      - name: balance_tenure_months
+        data_type: int64
+      - name: balance_principal_outstanding
+        data_type: float64
+      - name: balance_interest_payable
+        data_type: float64

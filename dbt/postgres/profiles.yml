@@ -1,0 +1,14 @@
+# Connection settings come from environment variables set by
+# .devcontainer/postgres/docker-compose.yml.
+omni_ledger_postgres:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER', 'dbt') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'dbt') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'omni_ledger') }}"
+      schema: "{{ env_var('POSTGRES_SCHEMA', 'dbt_dev') }}"
+      threads: 4

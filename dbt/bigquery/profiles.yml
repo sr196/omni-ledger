@@ -1,0 +1,15 @@
+# Connection settings come from environment variables set by
+# .devcontainer/bigquery/devcontainer.json (read from your host shell).
+omni_ledger_bigquery:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth   # Application Default Credentials (gcloud auth application-default login)
+      project: "{{ env_var('GCP_PROJECT', '') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'dbt_dev') }}"
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      priority: interactive
