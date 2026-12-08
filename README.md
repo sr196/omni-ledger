@@ -25,3 +25,7 @@ The `infra/packer` directory holds the Packer build for the Rocky Linux 9 golden
   Packer build that installs Rocky Linux 9 on Proxmox (UEFI, Q35), seals it and saves it as Cloud-Init template VM 9000.
 
 See the [Packer README](infra/packer/README.md) for details.
+
+## dbt
+
+The [`dbt`](dbt) directory holds two dbt projects: [`dbt/postgres`](dbt/postgres) for a local Postgres and [`dbt/bigquery`](dbt/bigquery) for BigQuery. Each has its own dev container, [`.devcontainer/postgres`](.devcontainer/postgres) and [`.devcontainer/bigquery`](.devcontainer/bigquery), which opens in that project. See the [dbt README](dbt/README.md).

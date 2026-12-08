@@ -1,0 +1,8 @@
+# dbt toolchain installed into both dev containers.
+# Adapters are versioned independently of dbt-core (since 1.8), so the
+# postgres adapter can trail core by a minor version.
+dbt-core~=1.12.0
+dbt-bigquery~=1.12.0
+dbt-postgres~=1.11.0
+sqlfluff~=3.0
+sqlfluff-templater-dbt~=3.0

@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: raw_hdfc_cc_statements
+    description: HDFC credit card statements extracted by Unstract, one row per file_path (latest by created_at) from unstract_raw.hdfc_cc_statements.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [file_path]
+    columns:
+      - name: id
+        data_type: string
+        description: Unique identifier of the Unstract output record.
+      - name: created_by
+        data_type: string
+        description: Identity that created the record.
+      - name: created_at
+        data_type: timestamp
+        description: When the record was written by Unstract.
+      - name: metadata
+        data_type: json
+        description: Unstract execution metadata.
+      - name: user_field_1
+        data_type: boolean
+        description: Unstract user field (default FALSE).
+      - name: user_field_2
+        data_type: int64
+        description: Unstract user field (default 0).
+      - name: user_field_3
+        data_type: string
+        description: Unstract user field (default NULL).
+      - name: status
+        data_type: string
+        description: Status of the extraction run for this file.
+      - name: error_message
+        data_type: string
+        description: Error message when the extraction failed.
+      - name: data
+        data_type: string
+        description: Extracted statement payload, serialized as a string.
+      - name: data_v2
+        data_type: string
+        description: Extracted statement payload (v2 format), serialized as a string.
+      - name: file_path
+        data_type: string
+        description: Path of the source statement file.
+      - name: execution_id
+        data_type: string
+        description: Unstract workflow execution ID.
+
+  - name: raw_axis_cc_statements
+    description: Axis credit card statements extracted by Unstract, one row per file_path (latest by created_at) from unstract_raw.axis_cc_statements.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [file_path]
+    columns:
+      - name: id
+        data_type: string
+        description: Unique identifier of the Unstract output record.
+      - name: created_by
+        data_type: string
+        description: Identity that created the record.
+      - name: created_at
+        data_type: timestamp
+        description: When the record was written by Unstract.
+      - name: metadata
+        data_type: json
+        description: Unstract execution metadata.
+      - name: user_field_1
+        data_type: boolean
+        description: Unstract user field (default FALSE).
+      - name: user_field_2
+        data_type: int64
+        description: Unstract user field (default 0).
+      - name: user_field_3
+        data_type: string
+        description: Unstract user field (default NULL).
+      - name: status
+        data_type: string
+        description: Status of the extraction run for this file.
+      - name: error_message
+        data_type: string
+        description: Error message when the extraction failed.
+      - name: data
+        data_type: string
+        description: Extracted statement payload, serialized as a string.
+      - name: data_v2
+        data_type: json
+        description: Extracted statement payload (v2 format) as native JSON.
+      - name: file_path
+        data_type: string
+        description: Path of the source statement file.
+      - name: execution_id
+        data_type: string
+        description: Unstract workflow execution ID.

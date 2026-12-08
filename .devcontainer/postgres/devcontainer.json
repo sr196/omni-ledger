@@ -1,0 +1,44 @@
+{
+  "name": "dbt (Postgres)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dbt",
+  "runServices": ["dbt", "postgres"],
+  "workspaceFolder": "/workspaces/omni-ledger/dbt/postgres",
+  "shutdownAction": "stopCompose",
+
+  "forwardPorts": ["postgres:5432"],
+
+  "postCreateCommand": "dbt deps && dbt debug",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "innoverio.vscode-dbt-power-user",
+        "samuelcolvin.jinjahtml",
+        "dorzey.vscode-sqlfluff",
+        "ms-python.python",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "files.associations": {
+          "*.sql": "jinja-sql"
+        },
+        "sqltools.connections": [
+          {
+            "name": "omni_ledger (local)",
+            "driver": "PostgreSQL",
+            "server": "postgres",
+            "port": 5432,
+            "database": "omni_ledger",
+            "username": "dbt",
+            "password": "dbt"
+          }
+        ]
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
+}

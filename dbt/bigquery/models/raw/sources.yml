@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: unstract_raw
+    database: leafy-loader-456407-i6
+    tables:
+      - name: hdfc_cc_statements
+      - name: axis_cc_statements

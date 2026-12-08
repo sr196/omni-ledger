@@ -1,0 +1,53 @@
+{
+  "name": "dbt (BigQuery)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "../.."
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/omni-ledger,type=bind",
+  "workspaceFolder": "/workspaces/omni-ledger/dbt/bigquery",
+
+  "features": {
+    "ghcr.io/dhoeric/features/google-cloud-cli:1": {}
+  },
+
+  // Runs on the host before the container starts:
+  //  - make sure the gcloud dir exists so the bind mount below never fails
+  //  - create dbt/bigquery/.env from the example on first run, so --env-file never fails
+  "initializeCommand": "mkdir -p \"${localEnv:HOME}/.config/gcloud\" && cd \"${localWorkspaceFolder}/dbt/bigquery\" && ([ -f .env ] || cp .env.example .env)",
+
+  // GCP_PROJECT, BQ_DATASET and BQ_LOCATION come from this git-ignored file.
+  // A file is used instead of ${localEnv:...} because VS Code launched from the
+  // Dock/Spotlight doesn't see variables exported in your shell profile.
+  "runArgs": ["--env-file", "${localWorkspaceFolder}/dbt/bigquery/.env"],
+  // Reuse the host's gcloud login / Application Default Credentials.
+  "mounts": [
+    "source=${localEnv:HOME}/.config/gcloud,target=/home/vscode/.config/gcloud,type=bind"
+  ],
+
+  "containerEnv": {
+    "DBT_PROFILES_DIR": "/workspaces/omni-ledger/dbt/bigquery",
+    "DBT_PROJECT_DIR": "/workspaces/omni-ledger/dbt/bigquery"
+  },
+
+  "postCreateCommand": "dbt deps",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "innoverio.vscode-dbt-power-user",
+        "samuelcolvin.jinjahtml",
+        "dorzey.vscode-sqlfluff",
+        "ms-python.python"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "files.associations": {
+          "*.sql": "jinja-sql"
+        }
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
+}
